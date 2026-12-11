@@ -4,6 +4,16 @@ A small full-stack web application built for the **LogicFast Full Stack Developm
 
 Users can register, log in, and manage their own tasks — create, view, update, delete, and filter tasks by status (Pending / In Progress / Completed). The frontend is clean and responsive, and it talks to a proper JSON backend API connected to an SQLite database.
 
+## Live Demo
+Live site: https://minitaskmanager.infinityfree.me
+
+Demo login:
+- Email: demo@taskmanager.test
+- Password: demo1234
+
+
+Note: If the demo user is not seeded on the live site, register a new account.
+
 ## Tech Stack
 
 | Layer    | Technology |

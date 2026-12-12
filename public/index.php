@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mini Task Manager</title>
 <meta name="description" content="Mini Task Manager - register, log in and manage your tasks with search, filters and due dates.">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261212b-<?= @filemtime(__DIR__ . '/assets/style.css') ?: '1' ?>">
 </head>
 <body>
 
@@ -160,6 +160,6 @@
   </div>
 </div>
 
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=20261212b-<?= @filemtime(__DIR__ . '/assets/app.js') ?: '1' ?>"></script>
 </body>
 </html>

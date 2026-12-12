@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $data  = request_body();
-$name  = trim((string) ($data['name'] ?? ''));
+$name  = trim((string) preg_replace('/\s+/', ' ', (string) ($data['name'] ?? ''))); // tidy extra spaces
 $email = trim(strtolower((string) ($data['email'] ?? '')));
 $pass  = (string) ($data['password'] ?? '');
 
@@ -45,9 +45,7 @@ $stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash) VALUES (?,
 $stmt->execute([$name, $email, password_hash($pass, PASSWORD_DEFAULT)]);
 $userId = (int) $pdo->lastInsertId();
 
-start_session();
-session_regenerate_id(true);
-$_SESSION['user_id'] = $userId;
+login_user($userId);
 
 json_response([
     'success' => true,

@@ -12,7 +12,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 /** Validate task fields from the request body. Returns [cleanData, errors]. */
 function validate_task(array $data): array
 {
-    $title       = trim((string) ($data['title'] ?? ''));
+    $title       = trim((string) preg_replace('/\s+/', ' ', (string) ($data['title'] ?? ''))); // tidy extra spaces
     $description = trim((string) ($data['description'] ?? ''));
     $status      = trim((string) ($data['status'] ?? 'Pending'));
     $dueDate     = trim((string) ($data['due_date'] ?? ''));

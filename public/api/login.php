@@ -33,9 +33,13 @@ if (!$user || !password_verify($pass, $user['password_hash'])) {
     json_error('Invalid email or password.', 401);
 }
 
-start_session();
-session_regenerate_id(true);
-$_SESSION['user_id'] = (int) $user['id'];
+// Upgrade the stored hash if PHP's default algorithm/cost changed.
+if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+    $stmt = db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    $stmt->execute([password_hash($pass, PASSWORD_DEFAULT), (int) $user['id']]);
+}
+
+login_user((int) $user['id']);
 
 json_response([
     'success' => true,

@@ -3,6 +3,10 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/src/db.php';
 require_once dirname(__DIR__, 2) . '/src/helpers.php';
 
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    json_error('Method not allowed.', 405);
+}
+
 $userId = require_login();
 
 $stmt = db()->prepare('SELECT id, name, email FROM users WHERE id = ?');

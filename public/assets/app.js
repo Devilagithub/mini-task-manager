@@ -11,6 +11,7 @@ async function api(path, options = {}) {
   const res = await fetch(path, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin',
+    cache: 'no-store',
     ...options,
   });
   let data = {};
@@ -98,7 +99,8 @@ $('loginForm').addEventListener('submit', async (e) => {
 });
 
 // One-click demo login: the server creates the demo account if needed.
-$('demoBtn').addEventListener('click', async () => {
+$('demoBtn')?.addEventListener('click', async (e) => {
+  e.preventDefault();
   hideAlert($('authAlert'));
   $('demoBtn').disabled = true;
   $('demoBtn').textContent = 'Opening demo...';

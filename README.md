@@ -2,17 +2,9 @@
 
 A small full-stack web application built for the **LogicFast Full Stack Development Internship** seat-confirmation task.
 
-Users can register, log in, and manage their own tasks — create, view, update, delete, and filter tasks by status (Pending / In Progress / Completed). The frontend is clean and responsive, and it talks to a proper JSON backend API connected to an SQLite database.
+Users can register, log in, and manage their own tasks — create, view, update, delete, search, sort, and filter tasks by status (Pending / In Progress / Completed). The frontend is clean and responsive, and it talks to a proper JSON backend API connected to an SQLite database.
 
-## Live Demo
-Live site: https://minitaskmanager.infinityfree.me
-
-Demo login:
-- Email: demo@taskmanager.test
-- Password: demo1234
-
-
-Note: If the demo user is not seeded on the live site, register a new account.
+**Live demo:** https://minitaskmanager.infinityfree.me — demo login `demo@taskmanager.test` / `demo1234`, or register your own account.
 
 ## Tech Stack
 
@@ -58,8 +50,10 @@ Or simply register a new account from the Register tab.
 - User registration and login with validation (empty fields, invalid email, short password, duplicate email, wrong login details all show clear errors)
 - Create, view, update, and delete tasks (title, description, status, due date)
 - Filter tasks by status: All / Pending / In Progress / Completed
-- Dashboard summary cards (total + count per status)
-- Overdue tasks are highlighted
+- Search tasks by title or description, and sort by due date, newest, oldest, or title
+- One-click Complete / Reopen button on every task card
+- Dashboard summary cards (total + count per status + overdue count)
+- Overdue tasks are highlighted, and tasks due today are marked "(today)"
 - Each user only sees and manages their own tasks
 - Responsive design — works on mobile and desktop
 
@@ -99,6 +93,7 @@ All endpoints return JSON. Task endpoints require login (session cookie).
 | GET | `/api/me.php` | Current logged-in user |
 | GET | `/api/tasks.php` | List my tasks (+ status counts) |
 | GET | `/api/tasks.php?status=Pending` | List filtered by status (`Pending`, `In Progress`, `Completed`, `All`) |
+| GET | `/api/tasks.php?q=report&sort=due` | Search title/description; sort by `due`, `newest`, `oldest`, or `title` |
 | POST | `/api/tasks.php` | Create task. Body: `{ "title", "description", "status", "due_date" }` |
 | PUT | `/api/tasks.php` | Update task. Body: `{ "id", "title", "description", "status", "due_date" }` |
 | DELETE | `/api/tasks.php` | Delete task. Body: `{ "id" }` |
@@ -117,7 +112,7 @@ Example response:
       "due_date": "2026-12-13"
     }
   ],
-  "counts": { "Pending": 2, "In Progress": 1, "Completed": 2 }
+  "counts": { "Pending": 2, "In Progress": 1, "Completed": 2, "Overdue": 1 }
 }
 ```
 

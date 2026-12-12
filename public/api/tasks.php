@@ -64,19 +64,39 @@ switch ($method) {
             json_error('Invalid status filter.', 422, ['status' => 'Use Pending, In Progress, Completed, or All.']);
         }
 
-        if ($status === '' || $status === 'All') {
-            $stmt = $pdo->prepare(
-                'SELECT * FROM tasks WHERE user_id = ?
-                 ORDER BY (due_date IS NULL), due_date ASC, id DESC'
-            );
-            $stmt->execute([$userId]);
-        } else {
-            $stmt = $pdo->prepare(
-                'SELECT * FROM tasks WHERE user_id = ? AND status = ?
-                 ORDER BY (due_date IS NULL), due_date ASC, id DESC'
-            );
-            $stmt->execute([$userId, $status]);
+        // Optional search text and sort order.
+        $search = trim((string) ($_GET['q'] ?? ''));
+        if (mb_strlen($search) > 100) {
+            json_error('Search text is too long.', 422, ['q' => 'Use 100 characters or less.']);
         }
+        $sorts = [
+            'due'    => '(due_date IS NULL), due_date ASC, id DESC',
+            'newest' => 'id DESC',
+            'oldest' => 'id ASC',
+            'title'  => 'title COLLATE NOCASE ASC, id DESC',
+        ];
+        $sort = trim((string) ($_GET['sort'] ?? 'due'));
+        if (!isset($sorts[$sort])) {
+            json_error('Invalid sort order.', 422, ['sort' => 'Use due, newest, oldest, or title.']);
+        }
+
+        $where  = ['user_id = ?'];
+        $params = [$userId];
+        if ($status !== '' && $status !== 'All') {
+            $where[]  = 'status = ?';
+            $params[] = $status;
+        }
+        if ($search !== '') {
+            // Escape LIKE wildcards so % and _ in the search are literal.
+            $like     = '%' . strtr($search, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']) . '%';
+            $where[]  = "(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')";
+            $params[] = $like;
+            $params[] = $like;
+        }
+        $stmt = $pdo->prepare(
+            'SELECT * FROM tasks WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $sorts[$sort]
+        );
+        $stmt->execute($params);
         $tasks = array_map('present_task', $stmt->fetchAll());
 
         // Counts per status (for the dashboard summary cards).
@@ -86,6 +106,15 @@ switch ($method) {
         foreach ($stmt->fetchAll() as $row) {
             $counts[$row['status']] = (int) $row['c'];
         }
+
+        // Overdue = past due date and not completed.
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) AS c FROM tasks
+             WHERE user_id = ? AND status != 'Completed'
+               AND due_date IS NOT NULL AND due_date < date('now', 'localtime')"
+        );
+        $stmt->execute([$userId]);
+        $counts['Overdue'] = (int) $stmt->fetch()['c'];
 
         json_response(['success' => true, 'tasks' => $tasks, 'counts' => $counts]);
         break;

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mini Task Manager</title>
+<meta name="description" content="Mini Task Manager - register, log in and manage your tasks with search, filters and due dates.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -38,7 +39,9 @@
         <span class="field-error" data-error-for="loginPassword"></span>
       </label>
       <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Log in</button>
-      <p class="auth-hint">Demo account: demo@taskmanager.test / demo1234</p>
+      <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+      <button type="button" class="btn btn-demo btn-block" id="demoBtn">Try Demo Account</button>
+      <p class="auth-hint">One click - no sign-up needed. Demo login: demo@taskmanager.test / demo1234</p>
     </form>
 
     <form id="registerForm" class="hidden" novalidate>

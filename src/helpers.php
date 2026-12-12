@@ -37,9 +37,12 @@ function start_session(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
+        'secure'   => $https, // Secure flag only when actually on HTTPS
     ]);
     session_start();
 }
@@ -59,6 +62,17 @@ function require_login(): int
         json_error('Please log in first.', 401);
     }
     return $id;
+}
+
+/**
+ * Log a user in: fresh session id (prevents session fixation),
+ * then remember the user id. Used by login, register and demo login.
+ */
+function login_user(int $userId): void
+{
+    start_session();
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $userId;
 }
 
 /** Shape a task row for the API (stable types for the frontend). */

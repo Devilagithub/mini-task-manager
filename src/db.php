@@ -22,6 +22,7 @@ function db(): PDO
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000'); // wait briefly instead of failing on a locked DB
 
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS users (
@@ -46,6 +47,9 @@ function db(): PDO
             updated_at TEXT NOT NULL DEFAULT (datetime(\'now\'))
         )'
     );
+
+    // Dashboard queries always filter by user (and often status).
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_tasks_user_status ON tasks (user_id, status)');
 
     return $pdo;
 }

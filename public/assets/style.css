@@ -56,13 +56,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(79,70,229,.35);bo
 .container{max-width:960px;margin:0 auto;padding:28px 20px 60px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .page-head h2{font-size:28px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:2px}
 .stat-num{font-size:26px;font-weight:800}
 .stat-label{color:var(--muted);font-size:13px;font-weight:600}
 .stat-pending .stat-num{color:var(--pending)}
 .stat-progress .stat-num{color:var(--progress)}
 .stat-completed .stat-num{color:var(--completed)}
+.stat-overdue .stat-num{color:var(--danger)}
+.toolbar{display:flex;gap:10px;margin-bottom:14px}
+.toolbar input{flex:1;margin-top:0}
+.toolbar select{width:auto;margin-top:0;flex:none}
+.due-today{color:var(--pending);font-weight:700}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
 .chip:hover{color:var(--ink)}
@@ -96,6 +101,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(79,70,229,.35);bo
 /* Mobile */
 @media (max-width:640px){
   .stats{grid-template-columns:repeat(2,1fr)}
+  .toolbar{flex-direction:column}
+  .toolbar select{width:100%}
+  .task-actions{flex-wrap:wrap;justify-content:flex-end}
   .form-row{grid-template-columns:1fr}
   .task-card{flex-direction:column}
   .task-actions{align-self:flex-end}

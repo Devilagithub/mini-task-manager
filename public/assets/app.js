@@ -2,6 +2,8 @@
 
 const $ = (id) => document.getElementById(id);
 let currentFilter = 'All';
+let currentSearch = '';
+let currentSort = 'due';
 let currentUser = null;
 
 /* ---------- API helper ---------- */
@@ -51,6 +53,11 @@ function formatDueDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr + 'T00:00:00');
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function isDueToday(task) {
+  if (!task.due_date || task.status === 'Completed') return false;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return new Date(task.due_date + 'T00:00:00').getTime() === today.getTime();
 }
 function isOverdue(task) {
   if (!task.due_date || task.status === 'Completed') return false;
@@ -117,6 +124,7 @@ $('registerForm').addEventListener('submit', async (e) => {
 $('logoutBtn').addEventListener('click', async () => {
   try { await api('api/logout.php', { method: 'POST', body: '{}' }); } catch (e) { /* ignore */ }
   currentUser = null;
+  currentSearch = ''; $('searchInput').value = '';
   $('appView').classList.add('hidden');
   $('authView').classList.remove('hidden');
   setAuthTab('login');
@@ -134,7 +142,9 @@ function showApp() {
 async function loadTasks() {
   hideAlert($('appAlert'));
   try {
-    const data = await api('api/tasks.php?status=' + encodeURIComponent(currentFilter));
+    const params = new URLSearchParams({ status: currentFilter, sort: currentSort });
+    if (currentSearch) params.set('q', currentSearch);
+    const data = await api('api/tasks.php?' + params.toString());
     renderTasks(data.tasks);
     renderCounts(data.counts);
   } catch (err) {
@@ -149,19 +159,27 @@ function renderCounts(counts) {
   $('countPending').textContent = counts.Pending;
   $('countProgress').textContent = counts['In Progress'];
   $('countCompleted').textContent = counts.Completed;
+  $('countOverdue').textContent = counts.Overdue ?? 0;
 }
 
 function renderTasks(tasks) {
   const list = $('taskList');
   list.innerHTML = '';
   $('emptyState').classList.toggle('hidden', tasks.length > 0);
+  if (tasks.length === 0) {
+    const searching = currentSearch !== '' || currentFilter !== 'All';
+    $('emptyTitle').textContent = searching ? 'No matching tasks' : 'No tasks here yet';
+    $('emptyText').textContent = searching
+      ? 'Try a different search or filter.'
+      : 'Click \u201c+ New Task\u201d to add your first task.';
+  }
 
   tasks.forEach((task) => {
     const card = document.createElement('article');
     card.className = 'task-card';
     const badgeClass = 'badge-' + task.status.replace(' ', '');
     const due = task.due_date
-      ? `<span class="${isOverdue(task) ? 'due-overdue' : ''}">Due: ${formatDueDate(task.due_date)}${isOverdue(task) ? ' (overdue)' : ''}</span>`
+      ? `<span class="${isOverdue(task) ? 'due-overdue' : isDueToday(task) ? 'due-today' : ''}">Due: ${formatDueDate(task.due_date)}${isOverdue(task) ? ' (overdue)' : isDueToday(task) ? ' (today)' : ''}</span>`
       : '<span>No due date</span>';
     card.innerHTML = `
       <div class="task-main">
@@ -173,9 +191,11 @@ function renderTasks(tasks) {
         </div>
       </div>
       <div class="task-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-action="toggle">${task.status === 'Completed' ? 'Reopen' : 'Complete'}</button>
         <button type="button" class="btn btn-ghost btn-sm" data-action="edit">Edit</button>
         <button type="button" class="btn btn-danger-ghost btn-sm" data-action="delete">Delete</button>
       </div>`;
+    card.querySelector('[data-action="toggle"]').addEventListener('click', () => toggleTask(task));
     card.querySelector('[data-action="edit"]').addEventListener('click', () => openTaskModal(task));
     card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteTask(task));
     list.appendChild(card);
@@ -190,6 +210,29 @@ $('filters').addEventListener('click', (e) => {
   currentFilter = chip.dataset.filter;
   loadTasks();
 });
+
+async function toggleTask(task) {
+  const next = task.status === 'Completed' ? 'Pending' : 'Completed';
+  try {
+    await api('api/tasks.php', {
+      method: 'PUT',
+      body: JSON.stringify({
+        id: task.id, title: task.title, description: task.description || '',
+        status: next, due_date: task.due_date || '',
+      }),
+    });
+    loadTasks();
+  } catch (err) {
+    showAlert($('appAlert'), err.message);
+  }
+}
+
+let searchTimer = null;
+$('searchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { currentSearch = e.target.value.trim(); loadTasks(); }, 300);
+});
+$('sortSelect').addEventListener('change', (e) => { currentSort = e.target.value; loadTasks(); });
 
 async function deleteTask(task) {
   if (!confirm(`Delete task "${task.title}"?`)) return;

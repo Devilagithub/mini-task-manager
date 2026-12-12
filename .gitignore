@@ -1,0 +1,20 @@
+# Database (created automatically on first run)
+database/*.sqlite
+database/*.sqlite-journal
+database/*.sqlite-wal
+database/*.sqlite-shm
+
+# Dependencies (none required, kept for safety)
+vendor/
+node_modules/
+
+# Local / OS files
+.env
+.DS_Store
+Thumbs.db
+*.log
+
+# Editor files
+.vscode/
+.idea/
+*.swp

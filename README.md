@@ -4,7 +4,7 @@ A small full-stack web application built for the **LogicFast Full Stack Developm
 
 Users can register, log in, and manage their own tasks — create, view, update, delete, search, sort, and filter tasks by status (Pending / In Progress / Completed). The frontend is clean and responsive, and it talks to a proper JSON backend API connected to an SQLite database.
 
-**Live demo:** https://minitaskmanager.infinityfree.me — demo login `demo@taskmanager.test` / `demo1234`, or register your own account.
+**Live demo:** https://minitaskmanager.infinityfree.me — click **Try Demo Account** for one-click demo login (no sign-up needed), or register your own account.
 
 ## Tech Stack
 
@@ -26,6 +26,7 @@ I chose PHP because it is the backend language I am currently learning (along wi
 cd logicfast_task_manager
 
 # 2. (Optional) create a demo account with sample tasks
+#    (the Try Demo Account button also creates it automatically)
 php seed_demo.php
 
 # 3. Start the built-in PHP server
@@ -38,7 +39,7 @@ The SQLite database file (`database/task_manager.sqlite`) and its tables are cre
 
 ### Demo Account
 
-After running `php seed_demo.php`:
+Click **Try Demo Account** on the login page — it logs you straight into the demo account (creating it with sample tasks on first use). Manual demo login, after running `php seed_demo.php` or clicking the button once:
 
 - **Email:** `demo@taskmanager.test`
 - **Password:** `demo1234`
@@ -47,6 +48,7 @@ Or simply register a new account from the Register tab.
 
 ## Features
 
+- One-click **Try Demo Account** button on the login page (demo account + sample tasks are created automatically on first click)
 - User registration and login with validation (empty fields, invalid email, short password, duplicate email, wrong login details all show clear errors)
 - Create, view, update, and delete tasks (title, description, status, due date)
 - Filter tasks by status: All / Pending / In Progress / Completed
@@ -69,11 +71,13 @@ logicfast_task_manager/
 │   └── api/
 │       ├── register.php   # POST  create account
 │       ├── login.php      # POST  log in
+│       ├── demo.php       # POST  one-click demo login
 │       ├── logout.php     # POST  log out
 │       ├── me.php         # GET   current logged-in user
 │       └── tasks.php      # GET / POST / PUT / DELETE  task CRUD + filter
 ├── src/
 │   ├── db.php             # PDO SQLite connection + auto schema
+│   ├── demo_account.php   # Demo account + sample tasks (shared)
 │   └── helpers.php        # JSON responses, session helpers
 ├── database/              # SQLite file is created here (git-ignored)
 ├── screenshots/           # App screenshots
@@ -89,6 +93,7 @@ All endpoints return JSON. Task endpoints require login (session cookie).
 |--------|----------|-------------|
 | POST | `/api/register.php` | Register. Body: `{ "name", "email", "password" }` |
 | POST | `/api/login.php` | Log in. Body: `{ "email", "password" }` |
+| POST | `/api/demo.php` | One-click demo login (creates demo account + samples if missing) |
 | POST | `/api/logout.php` | Log out |
 | GET | `/api/me.php` | Current logged-in user |
 | GET | `/api/tasks.php` | List my tasks (+ status counts) |

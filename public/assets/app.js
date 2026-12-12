@@ -97,6 +97,23 @@ $('loginForm').addEventListener('submit', async (e) => {
   }
 });
 
+// One-click demo login: the server creates the demo account if needed.
+$('demoBtn').addEventListener('click', async () => {
+  hideAlert($('authAlert'));
+  $('demoBtn').disabled = true;
+  $('demoBtn').textContent = 'Opening demo...';
+  try {
+    const data = await api('api/demo.php', { method: 'POST', body: '{}' });
+    currentUser = data.user;
+    showApp();
+  } catch (err) {
+    showAlert($('authAlert'), err.message);
+  } finally {
+    $('demoBtn').disabled = false;
+    $('demoBtn').textContent = 'Try Demo Account';
+  }
+});
+
 $('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const form = e.target;
@@ -268,6 +285,9 @@ $('newTaskBtn').addEventListener('click', () => openTaskModal());
 $('modalClose').addEventListener('click', closeTaskModal);
 $('modalCancel').addEventListener('click', closeTaskModal);
 $('taskModal').addEventListener('click', (e) => { if (e.target === $('taskModal')) closeTaskModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('taskModal').classList.contains('hidden')) closeTaskModal();
+});
 
 $('taskForm').addEventListener('submit', async (e) => {
   e.preventDefault();

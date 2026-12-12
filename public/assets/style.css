@@ -38,6 +38,12 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-
 .tab{flex:1;border:0;background:transparent;padding:9px;border-radius:8px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
 .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(23,32,58,.12)}
 .auth-hint{text-align:center;color:var(--muted);font-size:13px;margin-top:14px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.btn-demo{background:var(--completed-bg);color:#065f46;border-color:#a7f3d0}
+.btn-demo:hover{background:#a7f3d0}
+.btn-demo:disabled{opacity:.6;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible{outline:2px solid rgba(79,70,229,.45);outline-offset:2px}
 
 /* Forms */
 label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}

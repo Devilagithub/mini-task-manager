@@ -88,6 +88,17 @@
       <div class="stat stat-pending"><span class="stat-num" id="countPending">0</span><span class="stat-label">Pending</span></div>
       <div class="stat stat-progress"><span class="stat-num" id="countProgress">0</span><span class="stat-label">In Progress</span></div>
       <div class="stat stat-completed"><span class="stat-num" id="countCompleted">0</span><span class="stat-label">Completed</span></div>
+      <div class="stat stat-overdue"><span class="stat-num" id="countOverdue">0</span><span class="stat-label">Overdue</span></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Search tasks by title or description..." aria-label="Search tasks">
+      <select id="sortSelect" aria-label="Sort tasks">
+        <option value="due">Sort: Due date</option>
+        <option value="newest">Sort: Newest first</option>
+        <option value="oldest">Sort: Oldest first</option>
+        <option value="title">Sort: Title A-Z</option>
+      </select>
     </div>
 
     <div class="filters" id="filters" role="group" aria-label="Filter tasks by status">
@@ -100,8 +111,8 @@
     <div id="appAlert" class="alert hidden" role="alert"></div>
     <div id="taskList" class="task-list"></div>
     <div id="emptyState" class="empty hidden">
-      <h3>No tasks here yet</h3>
-      <p class="muted">Click “+ New Task” to add your first task.</p>
+      <h3 id="emptyTitle">No tasks here yet</h3>
+      <p class="muted" id="emptyText">Click “+ New Task” to add your first task.</p>
     </div>
   </main>
 </section>
